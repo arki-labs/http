@@ -181,6 +181,8 @@ async function fetchPinnedHops(request: PinnedRequest): Promise<PublicFetchResul
     if (address === undefined || (!addresses.every(a => isPublicAddress(a.address)) && !isAllowedHost(url)))
       return UnsafeUrl({ reason: 'private_address' });
     // Resolve once and pin the connection; a second DNS answer must never select a private address.
+    // Closed gracefully once its body is read to the end; destroyed when the body is abandoned.
+    let drained = false;
     const agent = new Agent({
       connect: {
         autoSelectFamily: false,
@@ -220,6 +222,7 @@ async function fetchPinnedHops(request: PinnedRequest): Promise<PublicFetchResul
         }
         chunks.push(chunk);
       }
+      drained = true;
       const bytes = new Uint8Array(size);
       let offset = 0;
       for (const chunk of chunks) {
@@ -233,7 +236,11 @@ async function fetchPinnedHops(request: PinnedRequest): Promise<PublicFetchResul
         url: url.href,
       };
     } finally {
-      await agent.destroy();
+      // destroy() right after a bodiless HTTP/2 answer (304, 204) left undici's client counting the request
+      // as open, and under Bun its late stream close failed an internal assert as an uncaught exception that
+      // ended the process. close() waits for undici to finish the request first. A body left unread (a
+      // redirect, the size cap, an error) is still cut off with destroy().
+      await (drained ? agent.close() : agent.destroy());
     }
   }
   return RedirectLimit();

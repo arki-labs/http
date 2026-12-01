@@ -1,4 +1,4 @@
-Read-only mirror of `@arki/http` v0.5.0. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/http. Published 2026-11-23 with provenance https://www.npmjs.com/package/@arki/http/v/0.5.0#provenance.
+Read-only mirror of `@arki/http` v0.5.1. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/http. Published 2026-12-01 with provenance https://www.npmjs.com/package/@arki/http/v/0.5.1#provenance.
 
 # @arki/http
 
